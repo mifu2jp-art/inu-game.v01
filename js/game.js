@@ -39,9 +39,15 @@ function clean(d){
   if(typeof d.today?.date==='string'){o.today.date=d.today.date.slice(0,12);for(const k of ['pair',...KS]){o.today.gain[k]=num(d.today.gain?.[k],CFG.bond.cap);o.today.stroke[k]=!!d.today.stroke?.[k]}}
   if(['auto','day','night'].includes(d.mode))o.mode=d.mode;if(Number.isFinite(d.lastSeen))o.lastSeen=Math.min(d.lastSeen,Date.now());if(Number.isFinite(d.savedAt))o.savedAt=d.savedAt;return o}
 let S=null,hadLocal=false;
-try{S=clean(JSON.parse(localStorage.getItem(KEY)))}catch{}
+const readSave=k=>{try{return clean(JSON.parse(localStorage.getItem(k)))}catch{return null}};
+S=readSave(KEY)||readSave(KEY+'-spare');   // いつものデータが壊れていたら、ひとつ前の控えから始める
 hadLocal=!!S; S=S||fresh();
-function save(){S.savedAt=S.lastSeen=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}}
+let spareAt=0,saveOK=true;
+function save(){const now=S.savedAt=S.lastSeen=Date.now();try{const old=localStorage.getItem(KEY);localStorage.setItem(KEY,JSON.stringify(S));saveOK=true;if(old&&now-spareAt>6e4){spareAt=now;localStorage.setItem(KEY+'-spare',old)}}catch{saveOK=false}return saveOK}
+// 自分で残すセーブ。3か所あり、押したときの状態をそのまま取っておく
+const slotKey=n=>`${KEY}-slot${n}`,readSlot=n=>readSave(slotKey(n));
+function writeSlot(n){save();try{localStorage.setItem(slotKey(n),JSON.stringify(S));return true}catch{return false}}
+function loadSlot(n){const d=readSlot(n);if(!d)return false;d.lastSeen=Date.now();adopt(d);save();return true}   // 取っておいた間は、おなかなどが減らない
 function adopt(d){S=d;const h=catchUp();refresh();return h}
 const where=()=>$('#where').textContent='保存先: '+(window.APP?'このアプリの中だけ（この端末）':'このブラウザの中だけ');
 /* ===== 3. 時間の経過 ===== */

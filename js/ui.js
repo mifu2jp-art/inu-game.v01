@@ -103,7 +103,7 @@ function hit(e){if(gameOn)return;const r=$('#stage').getBoundingClientRect();let
   c.onpointerup=()=>{if(!d)return;clearTimeout(d.t);const {m,k}=d;d=null;if(m<=12)touch(k)};
   c.onpointercancel=()=>{if(d)clearTimeout(d.t);d=null};c.oncontextmenu=e=>e.preventDefault()}
 for(const b of document.querySelectorAll('[data-touch]'))b.onclick=()=>touch(b.dataset.touch);
-const viewName=()=>$('#bView').textContent='視点: '+(view.mode==='all'?'庭':view.mode==='papi'?'パピヨン':'コーギー');
+const viewName=()=>{const n=view.mode==='all'?'庭':view.mode==='papi'?'パピヨン':'コーギー',i=document.createElement('i');i.textContent='視点: ';$('#bView').replaceChildren(i,n);$('#bView').setAttribute('aria-label','視点: '+n)};
 // --- 音 ---
 function soundUI(){$('#bSound').textContent=!snd.on?'音 オフ':awake()?'音 オン':'音を出す';$('#bSound').setAttribute('aria-pressed',snd.on);$('#sOn').checked=snd.on;$('#sSe').value=snd.se;$('#sBgm').value=snd.bgm}
 function soundSet(on){snd.on=on;soundWake();soundSave();soundUI();if(on)setTimeout(()=>sfx('wan','papi'),120)}
@@ -121,18 +121,36 @@ function status(){
   if(!$('#dStatus').open){$('#dStatus').showModal();$('#dStatus').scrollTop=0}
 }
 $('#bStatus').onclick=status;
-function fillSet(){$('#nPapi').value=nm('papi');$('#nCorgi').value=nm('corgi');$('#mode').value=S.mode;$('#data').value='';$('#dataMsg').textContent='';resetArm(false);where()}
+function fillSet(){$('#nPapi').value=nm('papi');$('#nCorgi').value=nm('corgi');$('#mode').value=S.mode}
 $('#bSet').onclick=()=>{fillSet();$('#dSet').showModal()};
 for(const [id,k] of [['#nPapi','papi'],['#nCorgi','corgi']])$(id).onchange=e=>{const v=e.target.value.trim();if(v)S.dogs[k].name=v.slice(0,12);e.target.value=nm(k);save();refresh()};
 $('#mode').onchange=e=>{S.mode=e.target.value;save();refresh();if(!busy){resume();say(isNight()?'2匹は眠っています':'2匹が目を覚ましました')}};
+// --- セーブ ---
+const when=t=>t?new Date(t).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit'}):'まだありません';
+let slotArm='';
+function fillSave(keep){if(!keep){$('#data').value='';$('#dataMsg').textContent='';$('#slotMsg').textContent='';slotArm=''}resetArm(false);where();
+  $('#auto').textContent=saveOK?`お世話やゲームのたびに、自動でも保存しています。最後の自動保存: ${when(S.savedAt)}`:'この端末では保存できませんでした。空き容量か、プライベートブラウズの設定を確かめてください';
+  const box=$('#slots');box.replaceChildren();for(const n of [1,2,3]){const d=readSlot(n),r=document.createElement('div'),t=document.createElement('span'),b=document.createElement('b'),m=document.createElement('small');r.className='slot';b.textContent=`セーブ${n}`;
+    for(const x of d?[when(d.savedAt),`2匹の仲 ${Math.round(d.pair)}`,`さんぽ道 ${d.road.clear}/3`,`おやつ ${d.treat.clear}/3`]:['空き']){const s=document.createElement('span');s.textContent=x;m.append(s)}t.append(b);
+    const bt=(w,on,f)=>{const e=document.createElement('button'),id=w+n;e.textContent=slotArm===id?`本当に${w}`:w;e.disabled=!on;e.dataset.slot=id;e.setAttribute('aria-label',`セーブ${n}に${w}`.replace('にロード','をロード'));e.onclick=()=>f(id);return e};
+    const ask=(id,q,go)=>{if(slotArm!==id){slotArm=id;$('#slotMsg').textContent=q;fillSave(true);$(`[data-slot=${id}]`)?.focus();return}slotArm='';$('#slotMsg').textContent=go();fillSave(true)};
+    const put=()=>writeSlot(n)?`セーブ${n}に保存しました`:'保存できませんでした。端末の空き容量を確かめてください';
+    r.append(t,bt('セーブ',true,id=>d?ask(id,`セーブ${n}に上書きします。よければもう一度押してください`,put):(slotArm=id,ask(id,'',put))),
+      bt('ロード',!!d,id=>busy?$('#slotMsg').textContent='お世話が終わってから、もう一度押してください':ask(id,`セーブ${n}の状態に戻します。今の続きを残すなら、先に別の場所へセーブしてください。よければもう一度押してください`,()=>{if(!loadSlot(n))return '読み込めませんでした';resume();return `セーブ${n}から再開しました`})),m);box.append(r)}}
+$('#bSave').onclick=()=>{save();fillSave();$('#move').open=false;$('#dSave').showModal();$('#dSave').scrollTop=0};
+$('#bFile').onclick=async()=>{save();const d=new Date(),p=v=>String(v).padStart(2,'0'),name=`wanwan-${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}.json`,f=new File([JSON.stringify(S)],name,{type:'application/json'});
+  try{if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]})){await navigator.share({files:[f]});$('#dataMsg').textContent='控えを渡しました';return}}catch(e){if(e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3);$('#dataMsg').textContent=`${name} を保存します。できないときは「文字で書き出す」を使ってください`};
+$('#bOpen').onclick=()=>$('#file').click();
+$('#file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>1e5){$('#dataMsg').textContent='セーブデータのファイルではありません';return}$('#data').value=await f.text();$('#dataMsg').textContent=`${f.name} を開きました。よければ「読み込む」を押してください`};
 $('#bOut').onclick=async()=>{const t=$('#data');t.value=JSON.stringify(S);t.select();try{await navigator.clipboard.writeText(t.value);$('#dataMsg').textContent='コピーしました'}catch{$('#dataMsg').textContent='上の文字をコピーして保管してください'}};
 $('#bPaste').onclick=async()=>{try{$('#data').value=await navigator.clipboard.readText();$('#dataMsg').textContent='貼り付けました。よければ「読み込む」を押してください'}catch{$('#data').focus();$('#dataMsg').textContent='上の欄を長押しして、貼り付けてください'}};
-$('#bIn').onclick=()=>{let d=null;try{d=clean(JSON.parse($('#data').value))}catch{}
+$('#bIn').onclick=()=>{if(busy){$('#dataMsg').textContent='お世話が終わってから、もう一度押してください';return}let d=null;try{d=clean(JSON.parse($('#data').value))}catch{}
   if(!d){$('#dataMsg').textContent='読み込めないデータです。今のデータはそのままです';return}
-  adopt(d);save();fillSet();$('#dataMsg').textContent='読み込みました';if(!busy)resume()};
+  adopt(d);save();fillSave();$('#dataMsg').textContent='読み込みました';if(!busy)resume()};
 let armed=false;const resetArm=v=>{armed=v;$('#bReset').textContent=v?'本当に最初から':'最初から'};
-$('#bReset').onclick=()=>{if(!armed){resetArm(true);$('#dataMsg').textContent='今のデータは消えます。よければもう一度押してください';return}
-  S=fresh();save();refresh();fillSet();$('#dataMsg').textContent='最初からにしました';if(!busy)resume()};
+$('#bReset').onclick=()=>{if(!armed){resetArm(true);$('#slotMsg').textContent='今の続きは消えます。セーブ1から3は残ります。よければもう一度押してください';return}
+  S=fresh();save();refresh();fillSave();$('#slotMsg').textContent='最初からにしました';if(!busy)resume()};
 for(const b of document.querySelectorAll('[data-close]'))b.onclick=()=>b.closest('dialog').close();
 
 /* ===== 8. 開始 ===== */
