@@ -118,7 +118,7 @@ body.turn{--sl:env(safe-area-inset-top,0px);--sr:env(safe-area-inset-bottom,0px)
 @media(max-height:560px) and (min-width:600px){#acts{grid-template-columns:repeat(4,minmax(0,1fr)) 1.1fr 1.45fr}#acts .g{grid-column:auto}}
 @media(max-width:400px){#acts{gap:6px}#acts button{padding:6px 2px;font-size:15px}}
 .game #whud{width:560px;left:calc(50% - 280px)}
-#load{position:absolute;inset:0;z-index:5;display:grid;place-content:center;justify-items:center;gap:14px;background:#cfe6b8;font-weight:700;transition:opacity .5s}#load i{width:52px;height:46px;animation:lp .9s ease-in-out infinite alternate}@keyframes lp{to{transform:translateY(-12px) rotate(8deg)}}#load.off{opacity:0;pointer-events:none}
+#fail:not([hidden])~#load{display:none}#load{position:absolute;inset:0;z-index:5;display:grid;place-content:center;justify-items:center;gap:14px;background:#cfe6b8;font-weight:700;transition:opacity .5s}#load i{width:52px;height:46px;animation:lp .9s ease-in-out infinite alternate}@keyframes lp{to{transform:translateY(-12px) rotate(8deg)}}#load.off{opacity:0;pointer-events:none}
 </style>
 </head>
 <body>
