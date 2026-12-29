@@ -5,10 +5,10 @@ const CFG={
   floor:20, full:90, low:40,                // 下限、断る基準、吹き出しを出す基準
   effect:{kibble:{food:45},meat:{food:20,mood:12},bath:{clean:65,mood:4},brush:{clean:22,mood:12},ball:{run:35,mood:18},tug:{run:22,mood:22},trick:{mood:9,food:3},stroke:{mood:8}},
   // 自由行動の選ばれやすさ（数が大きいほど多い）と、行動の間に休む秒数
-  life:{papi:{walk:4,look:1.8,sit:1.5,lie:.8,spin:1.5,sniff:1.6,shake:.7,drink:.7,bark:1,visit:1.4,fly:2.4,roll:.6,hut:.5,scratch:.6,zoom:4,romp:4},
+  life:{papi:{explore:7,pester:3,pop:2.4,flit:2.4,walk:1,look:.5,lie:.25,spin:1.8,sniff:.8,shake:.4,drink:.6,bark:1,visit:.5,fly:3,roll:.3,hut:.3,scratch:.3,zoom:3.6,romp:3.4},
         corgi:{walk:3.6,look:1.8,sit:1.5,lie:.8,sploot:1.7,sniff:1.9,shake:.7,drink:.8,bark:.8,visit:1.2,fly:1.5,roll:1.2,hut:.5,scratch:.6,zoom:3.6,romp:4}},
-  rest:{papi:[.3,1.3],corgi:[.4,1.7]},
-  speed:{papi:{walk:.95,run:3.7},corgi:{walk:.95,run:3.9}},
+  rest:{papi:[.08,.45],corgi:[.4,1.7]},
+  speed:{papi:{walk:1.25,run:3.7},corgi:{walk:.95,run:3.9}},
   // 絆：1日に増える上限と、お世話ごとの増え方。pair=2匹の仲、own=その子とあなた
   bond:{cap:6, eat:{own:1,pair:1}, bath:{own:1}, brush:{own:1}, ball:{own:1,pair:1}, tug:{pair:2}, trick:{own:1}, stroke:{own:1}},
   // しつけ：覚える早さ。得意な芸は早い
@@ -141,6 +141,23 @@ async function duo(a,w,fn){const o=a.o,wo=o.tools(),to=o.turn,ta=a.turn;o.calm()
   try{await fn(o,wo,s=>w(s).then(()=>{if(o.turn!==to)throw STOP}))}catch(e){if(e===STOP&&a.turn===ta&&!busy&&!isNight())a.live();throw e}
   finally{if(o.turn===to&&!busy&&!isNight())o.live()}}
 const ready=a=>a.o.free&&!a.o.inHut;
+// --- パピヨンの性格：好奇心旺盛で、落ち着きがない ---
+// 気になる物 [名前, x, z, 向き]。近くまで走って行って、ちょっと調べて、すぐ次へ移る
+const CURIO=[['ランタン',-.75,-2.25,3.1],['水入れ',.35,-2.2,-1.75],['ハードル',1.55,-.75,2.9],['ハードル',-1.9,.95,-2.8],['犬小屋',HUT.x+.75,HUT.z+1.45,-2.7],['植え込み',1.1,-2.6,3.1],['木の根もと',2.95,-2.6,2.95],['飛び石',.45,.05,2.6],['たんぽぽ',-2.6,1.7,-.7],['たんぽぽ',2.5,1.5,.8],['虫',-.6,1.7,.2],['虫',1.9,.4,1.4],['落ち葉',2.9,-1.7,1.7]];
+const freeAt=(a,x,z)=>{const q=a.o.move?a.o.move.p1:a.o.b.pos;return Math.hypot(x-q.x,z-q.z)>.8};
+Object.assign(LIFE,{
+  async explore(a,w){const n=3+(Math.random()*3|0),seen=new Set();for(let i=0;i<n;i++){const c=CURIO.filter(c=>!seen.has(c)&&freeAt(a,c[1],c[2])&&Math.hypot(c[1]-a.b.pos.x,c[2]-a.b.pos.z)>.8);if(!c.length)break;const s=pick(c);seen.add(s);
+      await a.go(w,s[1],s[2],{run:true,sp:rnd(2.6,3.7)});murmur(pick([`${nm(a.k)}が${s[0]}を調べています`,`${nm(a.k)}は${s[0]}が気になるようです`,`${nm(a.k)}が${s[0]}を見つけました`]));a.set({yaw:s[3],ear:-.35,wag:1.2,hp:.1});await w(.22);
+      if(Math.random()<.65){a.set({nk:.8,hp:.2,gape:0});a.b.nib=.6;sfx('sniff');await w(rnd(.3,.6));if(Math.random()<.4){sfx('sniff');await w(.3)}a.b.nib=0;a.set({nk:0,hp:-.1})}else{a.set({hr:pick([-.4,.4])});await w(rnd(.3,.55));a.set({hr:0})}
+      if(Math.random()<.25){bark(a);await a.leap(w,a.b.pos.clone(),.2)}a.set({hy:pick([-.9,.9]),hp:-.1});await w(rnd(.12,.3))}a.set({hy:0,hp:0,ear:0})},
+  // その場で跳ねながら、背のびして遠くを見る
+  async pop(a,w){a.set({yaw:face(),wag:1.4});murmur(pick([`${nm(a.k)}がぴょんぴょん跳ねて、遠くを見ています`,`${nm(a.k)}は、じっとしていられません`]));for(let i=0;i<3+(Math.random()*2|0);i++){a.set({hy:pick([-.6,.6]),hp:-.15});await a.leap(w,a.b.pos.clone(),rnd(.2,.36))}if(Math.random()<.6){a.set({beg:1,hp:-.05});for(const y of [-.6,.6]){a.set({hy:y});await w(.45)}a.set({beg:0,hy:0});await w(.2)}},
+  // 座ったと思ったら、すぐ別の物に気を取られて走り出す
+  async flit(a,w){a.set({yaw:face(),sit:1,wag:1.2});await w(rnd(.6,1.1));a.set({hy:pick([-1,1]),ear:-.4});await w(.35);murmur(`${nm(a.k)}が、何かに気づいて飛び出しました`);a.set({sit:0});await w(.12);const s=pick(away(a));if(s)await a.go(w,s[0],s[1],{run:true});a.set({hy:-.9});await w(.3);a.set({hy:.9});await w(.35);a.set({hy:0})},
+  // コーギーのまわりをぐるぐる回って、遊びにさそう。コーギーは落ち着いて目で追う
+  async pester(a,w){const o=a.o,still=()=>!o.inHut&&!o.move;if(!still())return LIFE.explore(a,w);murmur(`${nm(a.k)}が${nm(o.k)}のまわりをぐるぐる回っています`);const c=o.b.pos.clone(),d=pick([1,-1]);let g=Math.atan2(a.b.pos.x-c.x,a.b.pos.z-c.z);for(let i=0;i<8;i++){if(!still()||o.b.pos.distanceTo(c)>.3)break;const x=c.x+Math.sin(g)*1.1,z=c.z+Math.cos(g)*.95;await a.go(w,inX(x),inZ(z),{run:true,sp:2.8});if(o.free&&!o.move&&!o.b.want.shut){let y=(g-o.b.want.yaw)%6.283;if(y>3.1416)y-=6.283;if(y<-3.1416)y+=6.283;o.set({hy:clamp(y,-.8,.8)})}g+=d*.8}
+    if(still()){a.set({yaw:Math.atan2(o.b.pos.x-a.b.pos.x,o.b.pos.z-a.b.pos.z),bow:1,wag:1.4});bark(a,2);await w(.8);a.set({bow:0});o.free&&o.set({hy:0})}await a.leap(w,a.b.pos.clone(),.24)}
+});
 Object.assign(LIFE,{
   async greet(a,w){const x=a.k==='papi'?-.55:.6;await a.go(w,x,2.1,{run:true,face:0});murmur(`${nm(a.k)}が駆け寄ってきました`);a.set({wag:1.2,gape:1});bark(a,2);await w(1.2);a.set({sit:1,hr:.25});await w(2)},
   async nose(a,w){if(!ready(a))return LIFE.look(a,w);await duo(a,w,async(o,wo,w)=>{const s=a.b.pos.x<o.b.pos.x?-1:1,cx=clamp((a.b.pos.x+o.b.pos.x)/2,-2,2),z=inZ((a.b.pos.z+o.b.pos.z)/2);await both(a.go(w,cx+s*.66,z),o.go(wo,cx-s*.66,z+.01));a.set({yaw:-s*1.5});o.set({yaw:s*1.5});await w(.6);murmur('鼻と鼻をくっつけて、あいさつしています');for(const q of [a,o]){q.set({hp:.1,wag:1.2,gape:.2});q.b.nib=.35}sfx('sniff');await w(.7);sfx('sniff');await w(.9);for(const q of [a,o])q.b.nib=0;sfx('kuun',a.k);await w(.8)})},

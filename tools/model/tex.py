@@ -29,6 +29,10 @@ wh=ss(195,225,im.min(2))*(1-ss(.0,.09,(im.max(2)-im.min(2))/255));im=mix(im,(246
 rp=ss(.02,.25,where(z['U'],z['I'].reshape(-1,3),np.repeat(z['S'][:,None],3,1))[...,0]);q=ndimage.gaussian_filter((orange(im)>.6)*(rp<.01)*1.,1)*(zz<-.2)*(y>.45)*(y<.68);col=np.median(im[q>.8],0)
 near=ss(.56,.6,y)*0+ss(.62,.46,y)*.12;im=mix(im,col,rp);im=im*(1+(near*rp+.04*n*rp)[...,None])
 im=mix(im,(240,214,176),rp*ss(.055,.085,(y-.612)*.8-(zz+.557)*.6)*.75)
+# お腹は胸から続く白。お尻は、下の方（しっぽの下から内もも）だけ、ほんのり白い
+e=n*.012;bel=ss(.36,.25,y+e)*ss(-.60,-.40,zz)*ss(.36,.24,zz)*(y>.1)
+butt=ss(1.12,.55,np.hypot(x/.17,(y-.17)/.2)+e*4)*ss(-.40,-.52,zz)*(y>.1)
+im=mix(im,(252,246,234),np.maximum(bel*.97,butt*.88)*(1+.03*n).clip(0,1))
 Image.fromarray(np.clip(im,0,255).astype(np.uint8)).save('corgi_t.jpg',quality=88)
 # ---- パピヨン ----
 z=np.load('papi2.npz');im=load('papi_0.jpeg');M=where(z['U'],z['I'].reshape(-1,3),z['O']);x,y,zz=np.abs(M[...,0]),M[...,1],M[...,2]
