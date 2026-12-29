@@ -19,7 +19,7 @@ $('#acts').onclick=e=>{
 // --- 遊ぶ ---
 const ask=(list,end)=>new Promise(ok=>choose(list.map(([t,v])=>[t,()=>ok(v)]),[end,()=>ok(null)]));
 // 庭へ戻るとき、2匹を元の場所に置き直す
-function home(t){for(const a of ACT2){const l=a.k==='papi';a.move=null;a.calm();a.b.want.yaw=a.b.p.yaw=0;a.b.pos.set(l?-.55:.6,0,l?.7:.55);a.b.old.copy(a.b.pos);a.b.root.visible=true;a.b.zoom(1)}homeSun();view.fixed=null;say(t)}
+function home(t){for(const a of ACT2){const l=a.k==='papi';a.move=null;a.calm();a.b.want.yaw=a.b.p.yaw=0;a.b.pos.set(l?-.6:.7,0,l?1.1:.8);a.b.old.copy(a.b.pos);a.b.root.visible=true;a.b.zoom(1)}homeSun();view.fixed=null;say(t)}
 const fade=()=>{const e=$('#veil');e.classList.remove('on');void e.offsetWidth;e.classList.add('on')};
 /* --- ミニゲームの出入り ---
    庭は縦画面、ミニゲームは横画面。スマートフォンを縦に持っている間は、画面ごと90度回して横向きに見せる
@@ -141,6 +141,6 @@ let wasNight=null;
 function tick(){catchUp();refresh();if(wasNight!==null&&wasNight!==isNight()&&!busy)resume();wasNight=isNight()}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)return;const h=catchUp();refresh();if(!busy&&h>.5)say(awayText(h))});
 const h0=hadLocal?catchUp():0;where();
-for(const [k,x,z] of [['papi',-.6,.55],['corgi',.55,.3]]){const b=B[k];if(isNight()){const [a,c]=k==='papi'?hutAt(0,.36):[.12,-.42];b.pos.set(a,k==='papi'?.15:0,c);b.p.lie=b.p.shut=1}else b.pos.set(x,0,z);b.old.copy(b.pos)}
+for(const [k,x,z] of [['papi',-.7,.9],['corgi',.8,.5]]){const b=B[k];if(isNight()){const [a,c]=k==='papi'?hutAt(0,.36):hutAt(1.15,1.15);b.pos.set(a,k==='papi'?.15:0,c);b.p.lie=b.p.shut=1}else b.pos.set(x,0,z);b.old.copy(b.pos)}
 refresh();sky(1);size();for(const a of ACT2)isNight()?a.sleep():a.live(S.dogs[a.k].bond>=20?'greet':undefined);viewName();say(hadLocal?awayText(h0):isNight()?awayText(0):'2匹が庭で過ごしています。眺めても、触っても楽しめます');
 wasNight=isNight();setInterval(tick,6e4);if(!window.__still)requestAnimationFrame(frame);

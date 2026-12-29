@@ -115,7 +115,7 @@ body.turn{--sl:env(safe-area-inset-top,0px);--sr:env(safe-area-inset-bottom,0px)
 .tricks{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}.tricks span{font-size:12.5px;background:#f3e6d2;border-radius:9px;padding:3px 9px}.tricks .ok{background:var(--red);color:#fff}
 #choice button small{display:block;font-size:11.5px;font-weight:500;color:var(--sub);letter-spacing:1px}#choice.many{grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr))}#choice.many button{min-height:54px}
 #acts{grid-template-columns:repeat(4,minmax(0,1fr))}#acts button{grid-column:auto}#acts .g{grid-column:span 2;min-height:50px;font-size:15px;background:#fff0dc}#acts .g svg{width:28px;height:24px}
-@media(max-height:560px) and (min-width:600px){#acts{grid-template-columns:repeat(6,minmax(0,1fr))}#acts .g{grid-column:auto}}
+@media(max-height:560px) and (min-width:600px){#acts{grid-template-columns:repeat(4,minmax(0,1fr)) 1.1fr 1.45fr}#acts .g{grid-column:auto}}
 @media(max-width:400px){#acts{gap:6px}#acts button{padding:6px 2px;font-size:15px}}
 .game #whud{width:560px;left:calc(50% - 280px)}
 #load{position:absolute;inset:0;z-index:5;display:grid;place-content:center;justify-items:center;gap:14px;background:#cfe6b8;font-weight:700;transition:opacity .5s}#load i{width:52px;height:46px;animation:lp .9s ease-in-out infinite alternate}@keyframes lp{to{transform:translateY(-12px) rotate(8deg)}}#load.off{opacity:0;pointer-events:none}

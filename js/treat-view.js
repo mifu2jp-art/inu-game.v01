@@ -45,7 +45,7 @@ function buildTreat(){const g=new THREE.Group();g.visible=false;scene.add(g);let
   // 転がる丸太、からす
   const bt=WOOD('#a47a50','#4a2f1a',[2,1]),logs=[0,1].map(()=>{const r=new THREE.Group();r.visible=false;g.add(r);const e=std('#e2bd88',{roughness:.8}),c=mesh(new THREE.CylinderGeometry(.34,.34,1.5,28),[std('#ffffff',{map:bt,roughness:.95}),e,e],r);c.rotation.x=Math.PI/2;for(const s of [-1,1])for(const q of [.1,.19,.27])mesh(new THREE.TorusGeometry(q,.008,5,28),std('#a8794a'),r,0,0,s*.752);return r}),crow=makeCrow(g);
   enlist(g);return{g,T,it,steam,mark,alert,glow,foot,shade,bit,bits:[],fly,flies,plants,pot,logs,crow}}
-function treatStage(on){if(on&&!NS)NS=buildTreat();NS.g.visible=on;NS.crow.root.visible=false;NS.bits.length=0;$('#pops').replaceChildren();if(!on)C.g.visible=true;
+function treatStage(on){if(on&&!NS)NS=buildTreat();NS.g.visible=on;for(const h of C.bars)h.visible=!on;NS.crow.root.visible=false;NS.bits.length=0;$('#pops').replaceChildren();if(!on)C.g.visible=true;
   if(on){sun.position.set(-3.6,8.5,6.5);sun.target.position.set(0,1.2,-.4);Object.assign(sun.shadow.camera,{left:-7.6,right:7.6,top:5.4,bottom:-4.6,far:26});sun.shadow.camera.updateProjectionMatrix()}
   for(const q in B){B[q].root.visible=true;B[q].air=0;B[q].zoom(1);A[q].calm()}document.body.classList.toggle('catching',on);size()}
 function crumb(x,y,n,col,v=2.4){const q=NS.bits,c=new THREE.Color(col);if(calm.matches)n=Math.ceil(n/3);for(let i=0;i<n&&q.length<160;i++){const a=Math.random()*6.283,s=v*(.3+Math.random()*.7);q.push({x,y,z:.5+Math.random()*.3,vx:Math.cos(a)*s,vy:Math.sin(a)*s+1,l:.4+Math.random()*.45,s:.55+Math.random()*.9,c})}}
