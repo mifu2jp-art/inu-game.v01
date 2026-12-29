@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>わんわんの庭</title>
+<meta name="claude:search" content="庭と犬小屋で、パピヨンとコーギーを育てる立体グラフィックの育成ゲーム。ごはん、シャンプー、ボール遊び、しつけのお世話をする。横スクロールのジャンプアクション「夢のさんぽ道」と、落ちてくるおやつを2匹で受け止める「おやつキャッチ」のミニゲーム入り。たまごっち風のペット育成、犬のゲーム。">
+<meta name="description" content="きれいな庭と犬小屋で、パピヨンとコーギーを育てるブラウザゲーム。ごはん、シャンプー、ボール遊び、しつけのお世話をして、ジャンプアクション「夢のさんぽ道」と、2匹でおやつを受け止める「おやつキャッチ」で仲を深めます。">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#f3e9d9">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-title" content="わんわんの庭">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light;--red:#c94a33;--red-d:#97331f;--cream:#fff8ec;--ink:#33251d;--sub:#6d5a4d}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}html{overflow:hidden}*{touch-action:manipulation}#vp{position:fixed;inset:0;visibility:hidden;pointer-events:none}
+body{margin:0;background:#cdbba6;color:var(--ink);font:500 16px/1.55 "Zen Maru Gothic","Hiragino Maru Gothic ProN","Yu Gothic UI",Meiryo,sans-serif;display:flex;flex-direction:column;overflow:hidden;-webkit-user-select:none;user-select:none}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;min-height:44px;border-radius:14px}
+:focus-visible{outline:3px solid #1c5fd0;outline-offset:2px}
+main{position:relative;flex:1;overflow:hidden}
+#stage{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+header{position:absolute;inset:0 0 auto;z-index:2;display:flex;justify-content:flex-end;gap:8px;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 0}
+header button{background:var(--cream);padding:0 16px;box-shadow:0 2px 0 #0003}
+h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+footer{position:relative;z-index:3;background:#f3e9d9;padding:14px 16px calc(16px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 24px #3a241826}
+footer>*{max-width:560px;margin-inline:auto}
+#msg{margin-block:0 12px;min-height:3.1em;display:grid;place-content:center;text-align:center;font-weight:700;text-wrap:balance}
+.acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.acts[hidden]{display:none}
+.acts button{background:#fffdf8;min-height:68px;font-weight:700;box-shadow:0 1px 0 #fff inset,0 4px 0 #d3bfa4,0 6px 14px #5a3a2022;display:grid;place-items:center;place-content:center;gap:2px;padding:6px}
+.acts button:active{transform:translateY(3px);box-shadow:0 1px 0 #d3bfa4}
+.acts button:disabled{opacity:.55;cursor:default}
+.acts svg{width:30px;height:26px}
+#choice{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+.bird:focus:not(:focus-visible){outline:none}
+dialog{border:0;border-radius:20px;background:var(--cream);color:var(--ink);width:min(440px,calc(100vw - 32px));max-height:86%;overflow:auto;padding:20px}
+dialog::backdrop{background:#2a1a12aa}
+dialog h2{margin:0 0 12px;font-size:22px;line-height:1.2}
+dialog h3{margin:16px 0 4px;font-size:17px}
+dialog button{background:#eadcc8;padding:0 16px}
+dialog .go{background:var(--red);color:#fff;font-weight:700}
+.row{display:grid;grid-template-columns:5em minmax(0,1fr) 2.5em;gap:10px;align-items:center}
+.bar{height:12px;border-radius:6px;background:#e3d3bd;overflow:hidden}.bar i{display:block;height:100%;background:var(--red)}
+label{display:grid;gap:4px;margin-bottom:12px}
+label input,label select,textarea{font-size:16px;min-height:44px;width:100%;border:1.5px solid #bda78f;border-radius:10px;background:#fff;padding:6px 12px;-webkit-user-select:text;user-select:text}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.note{font-size:14px;color:var(--sub);margin:8px 0}
+#bubble{position:absolute;left:0;top:0;z-index:1;pointer-events:none;background:var(--cream);border-radius:16px;padding:6px 14px;font-weight:700;font-size:15px;white-space:nowrap;box-shadow:0 3px 10px #3a241833}
+#bubble::after{content:"";position:absolute;left:50%;bottom:-8px;margin-left:-8px;border:8px solid transparent;border-bottom:0;border-top-color:var(--cream)}
+#bubble[hidden]{display:none}
+.sr{position:absolute;left:12px;bottom:12px;z-index:2;background:var(--cream);padding:0 14px}.sr:not(:focus-visible){width:1px;height:1px;min-height:0;padding:0;overflow:hidden;clip-path:inset(50%)}
+#fail{position:absolute;inset:0;z-index:4;display:grid;place-content:center;text-align:center;padding:24px;background:#d9cab4}#fail[hidden]{display:none}
+@media(max-height:560px){#msg{min-height:1.6em;margin-bottom:8px}.acts button,#choice button{min-height:48px}.acts svg{display:none}}
+/* ミニゲーム */
+#pad{grid-template-columns:repeat(2,minmax(0,1fr))}#pad button{min-height:76px;touch-action:none;background:var(--red);color:#fff;box-shadow:0 4px 0 var(--red-d)}#pad small{font-size:14px;font-weight:500}
+#hud,#dhud{display:none;position:absolute;inset:0 0 auto;z-index:2;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 0;grid-template-columns:auto auto minmax(0,1fr) auto;gap:8px;align-items:center;max-width:640px;margin-inline:auto}
+:is(#hud,#dhud) :is(div,button){background:var(--cream);border-radius:14px;padding:0 14px;min-height:44px;display:flex;align-items:center;gap:6px;white-space:nowrap;box-shadow:0 2px 0 #0003;font-size:14px}
+#hud b,#dhud b{font-size:20px;font-variant-numeric:tabular-nums}#hud .bar,#dhud .bar{flex:1}#hud .bar i{background:#3f8fb3}#hud .bar i.hot{background:var(--red)}
+.playing header{display:none}.playing #hud{display:grid}.row.bond{grid-template-columns:minmax(0,1fr) 2.5em}.sub{margin-top:24px}
+@media(max-width:480px){#hud{grid-template-columns:auto minmax(0,1fr) auto}#hud .m{grid-column:1/-1;order:1}}
+#hud div>*{flex:none}#hud .bar{flex:1}@media(max-width:480px){#hud div,#hud button{padding:0 10px;gap:4px}#hud{font-size:13px}#hud div{font-size:13px}#hud div:nth-child(2){justify-content:center}}
+/* 夢の冒険 */
+#dream{position:absolute;left:0;top:0;z-index:2;display:grid;padding:8px 22px;border-radius:26px;background:var(--cream);font-weight:700;font-size:15px;line-height:1.3;white-space:nowrap;box-shadow:0 3px 14px #3a241844}#dream small{font-size:13px;font-weight:500;color:var(--sub)}#dream[hidden]{display:none}
+#dream::before,#dream::after{content:"";position:absolute;left:50%;border-radius:50%;background:var(--cream)}#dream::before{width:12px;height:12px;bottom:-15px;margin-left:-2px}#dream::after{width:7px;height:7px;bottom:-25px;margin-left:-8px}
+#dhud{grid-template-columns:auto 1fr auto}#dhud #hHp{color:var(--red);letter-spacing:1px;font-size:17px}#dhud>div:nth-child(2){justify-content:center}#dhud .m{grid-column:1/-1}#dhud [hidden]{display:none}#dhud .bar i{background:var(--red)}
+.dreaming header{display:none}.dreaming #dhud{display:grid}
+#dpad{display:none}.dreaming #dpad{display:block}.dreaming #choice:not([hidden])~#dpad{display:none}
+#gauge{list-style:none;margin:0 0 10px;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}#gauge li{background:#fffdf8;border:2px solid #e2d2ba;border-radius:10px;padding:5px 2px;text-align:center;font-size:13px;font-weight:700;line-height:1.35;white-space:nowrap}
+#gauge i{display:block;font-style:normal;font-size:11px;color:var(--red);letter-spacing:1px}#gauge .max{color:var(--sub)}#gauge .now{background:#ffd45a;border-color:#b67a00;color:var(--ink)}
+#gUse{display:block;width:100%;min-height:58px;background:var(--red);color:#fff;font-weight:700;box-shadow:0 4px 0 var(--red-d)}#gUse:disabled{background:#e2d2ba;color:var(--sub);box-shadow:none}
+.dreaming #msg{min-height:3.1em}@media(max-height:560px){.dreaming #msg{min-height:1.6em}#gUse{min-height:44px}}
+#veil{position:absolute;inset:0;z-index:3;background:#fff6ea;opacity:0;pointer-events:none}#veil.on{animation:veil 1.1s ease-out}@keyframes veil{0%,25%{opacity:1}100%{opacity:0}}
+#bSound{margin-right:auto}.chk{display:flex;align-items:center;gap:10px}.chk input{width:24px;height:24px;min-height:0;accent-color:var(--red)}label input[type=range]{padding:0;border:0;background:none;accent-color:var(--red)}
+@media(max-width:420px){header{gap:6px}header button{padding:0 11px}}
+/* スマートフォンで、画面が引っ張られたり、2度押しで拡大したりしないようにする */
+html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%}button,#pad,#dpad{touch-action:manipulation}body{-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#update{margin-top:12px}#update[hidden]{display:none}
+#acts{grid-template-columns:repeat(12,minmax(0,1fr))}#acts button{grid-column:span 3}#acts .g{grid-column:span 4;min-height:44px;font-size:13px;gap:6px;grid-auto-flow:column;background:#f8efdf;white-space:nowrap}#acts .g svg{width:24px;height:21px}@media(max-width:400px){#acts{gap:6px}#acts button{padding:6px 2px}}@media(max-height:560px) and (min-width:600px){#acts{grid-template-columns:repeat(10,minmax(0,1fr))}#acts button,#acts .g{grid-column:auto;white-space:nowrap}#acts button{font-size:14px;padding-inline:2px}#acts .g{min-height:48px;font-size:12px;letter-spacing:-.05em;white-space:nowrap}}
+/* 夢のさんぽ道 */
+#whud,#wpad{display:none}.walking header{display:none}
+.walking #whud{display:grid;position:absolute;inset:0 0 auto;z-index:2;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 0;grid-template-columns:auto auto auto 1fr;gap:6px 8px;max-width:640px;margin-inline:auto}#whud>div,#whud>button{background:var(--cream);border-radius:14px;padding:0 12px;min-height:44px;display:flex;align-items:center;gap:5px;white-space:nowrap;box-shadow:0 2px 0 #0003;font-size:14px}#whud b{font-size:18px;font-variant-numeric:tabular-nums}#wHp{color:var(--red);letter-spacing:1px}#wFe{color:#cf5f78;letter-spacing:1px}#wQ{justify-self:end}#whud>.bar{grid-column:1/-1;height:7px;background:#fff8ecbb}@media(max-width:420px){#whud>div,#whud>button{padding:0 9px;font-size:13px}#whud b{font-size:16px}}
+.walking #wpad{display:grid;grid-template-columns:1fr 1fr 1.7fr;gap:10px;touch-action:none}.walking #choice:not([hidden])~#wpad{display:none}#wpad button{min-height:92px;background:#fffdf8;box-shadow:0 4px 0 #d3bfa4;touch-action:none;display:grid;place-items:center;place-content:center;font-weight:700;color:#6b4a33}#wpad svg{width:38px;height:38px}#wpad [data-w=j]{background:var(--red);color:#fff;box-shadow:0 4px 0 var(--red-d);font-size:18px}#wpad small{font-size:13px;font-weight:500}#wpad .on{transform:translateY(3px);box-shadow:none;filter:brightness(.93)}
+.walking #msg{min-height:3.1em}@media(max-height:560px){.walking #msg{min-height:1.6em}#wpad button{min-height:58px}}
+/* ミニゲームは横画面。操作は左右の端に置く。--sl などは切り欠きを避けるための余白 */
+body{--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);--ex:calc(var(--sl) + 18px);--er:calc(var(--sr) + 18px);--eb:calc(var(--sb) + 16px)}
+body.turn{--sl:env(safe-area-inset-top,0px);--sr:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-left,0px)}
+.game{position:fixed;inset:0;background:#2a1a12}.game.turn{inset:auto;top:0;left:var(--W);width:var(--H);height:var(--W);transform-origin:0 0;transform:rotate(90deg)}
+.game header,.game .sr,.game #bubble,.game #dream{display:none}.game footer{position:static;background:none;box-shadow:none;padding:0}
+.game footer button{box-shadow:0 2px 10px #1a0e0844;touch-action:none}.game #msg{position:absolute;z-index:3;left:50%;top:calc(var(--st) + 62px);transform:translateX(-50%);width:max-content;max-width:min(560px,calc(100% - 290px));min-height:0;margin:0;padding:5px 16px;border-radius:12px;background:#fff8ece6;font-size:14px;line-height:1.45;pointer-events:none;transition:opacity .5s}.game #msg.dim,.game #msg:empty{opacity:0}
+.dreaming #msg,.shooting #msg{top:calc(var(--st) + 94px)}.shooting:not(:has(#fBoss:not([hidden]))) #msg{top:calc(var(--st) + 56px)}
+.game.ask #msg{top:auto;bottom:calc(50% + 8px);font-size:17px;padding:12px 22px;max-width:min(600px,86%);background:var(--cream)}.game.ask #choice{position:absolute;z-index:3;left:50%;top:calc(50% + 8px);transform:translateX(-50%);width:min(600px,86%)}.game #choice button{min-height:62px}
+.game :is(#hud,#dhud,#whud,#fhud,#bhud,#thud){padding:calc(var(--st) + 10px) 0 0;left:calc(50% - 250px);right:auto;width:500px;max-width:none}.game :is(#hud,#dhud,#whud,#fhud,#bhud,#thud) :is(div,button){min-height:38px;background:#fff8ecdd;box-shadow:none}
+.game #hud{grid-template-columns:auto auto minmax(0,1fr) auto}.game #hud .m{grid-column:auto;order:0}
+@media(max-width:820px) and (orientation:landscape){.game :is(#hud,#dhud,#whud,#fhud,#bhud,#thud){width:440px;left:calc(50% - 220px)}}
+.game #pad:not([hidden]){display:block}.game #pad button{position:absolute;z-index:3;bottom:var(--eb);width:132px;height:min(46%,170px);background:#c94a33e6}.game #pad [data-k=papi]{left:var(--ex)}.game #pad [data-k=corgi]{right:var(--er)}
+.walking #wpad{display:block}.game #wpad button{position:absolute;z-index:3;bottom:var(--eb);width:86px;height:92px;min-height:0;background:#fffdf8d9}.game #wpad [data-w=l]{left:var(--ex)}.game #wpad [data-w=r]{left:calc(var(--ex) + 98px)}.game #wpad [data-w=j]{right:var(--er);width:136px;height:112px;background:#c94a33e6}
+.stick{position:absolute;z-index:2;left:0;bottom:0;width:38%;height:72%;touch-action:none}.stick i{position:absolute;left:calc(var(--ex) + 62px);top:calc(100% - var(--eb) - 62px);width:124px;height:124px;margin:-62px 0 0 -62px;border-radius:50%;background:#fff8ec55;border:2px solid #fff8ecaa}.stick b{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:#fff8ecee;box-shadow:0 2px 8px #1a0e0855}@media(pointer:fine){.stick{width:calc(var(--ex) + 150px);height:calc(var(--eb) + 150px)}}.stick .on,.stick i.on{background:#fff8ec77}
+.game #gauge{position:absolute;z-index:3;left:calc(var(--ex) + 134px);right:calc(var(--er) + 152px);bottom:calc(var(--sb) + 8px);max-width:560px;margin:0 auto;gap:4px}.game #gauge li{padding:2px;background:#fffdf8d9;border-width:1.5px;font-size:12px;line-height:1.3}.game #gauge .now{background:#ffd45a}.game #gUse{position:absolute;z-index:3;right:var(--er);bottom:var(--eb);width:142px;min-height:72px;font-size:15px;line-height:1.35;padding:4px 8px;word-break:keep-all}.game #msg{word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}
+/* 始める前の画面 */
+#prep{position:absolute;inset:0;z-index:6;display:grid;place-items:center;background:#2a1a1288;padding:calc(var(--st) + 8px) calc(var(--sr) + 16px) calc(var(--sb) + 8px) calc(var(--sl) + 16px)}#prep[hidden]{display:none}#prep>div{width:min(620px,100%);max-height:100%;overflow:auto;background:var(--cream);border-radius:20px;padding:18px 24px}#prep h2{margin:0;font-size:22px;line-height:1.3}#prep p{margin:4px 0 0;font-size:15px}#pH{color:var(--red);font-weight:700}#pH[hidden]{display:none}
+.seg{display:grid;grid-template-columns:5em minmax(0,1fr);gap:10px;align-items:center;margin-top:12px;font-weight:700;font-size:14px}.seg[hidden]{display:none}.seg>div{display:flex;gap:8px}.seg button{flex:1;background:#fff;border:2px solid #dccbb2;font-weight:700;font-size:15px;line-height:1.25;padding:5px 6px;min-height:50px}.seg small{display:block;font-size:12px;font-weight:500;color:var(--sub)}.seg [aria-pressed=true]{border-color:var(--red);background:#fdeeee}.seg button:disabled{opacity:.55;cursor:default}
+#prep .go2{display:flex;gap:10px;align-items:center;margin-top:16px}#pR{flex:1;color:var(--sub);font-size:14px}#pX{background:#eadcc8;padding:0 18px;min-height:52px}#pGo{background:var(--red);color:#fff;font-weight:700;font-size:17px;padding:0 38px;min-height:52px}
+/* おやつキャッチ */
+#bhud,#bpad,#pops,#ban,#thud,#tpad,#tlay{display:none}.catching #bhud{display:grid;position:absolute;top:0;z-index:2;grid-template-columns:auto auto minmax(150px,1fr) minmax(130px,1fr) auto;gap:6px 8px;width:min(740px,calc(100% - var(--sl) - var(--sr) - 24px));left:50%;transform:translateX(-50%)}#bhud>div,#bhud>button{border-radius:14px;padding:0 12px;display:flex;align-items:center;gap:5px;white-space:nowrap;font-size:14px}#bhud b{font-size:18px;font-variant-numeric:tabular-nums}#bhud #eHp{color:var(--red);letter-spacing:1px;font-size:15px}#eMu{margin-left:auto;color:var(--sub)}#eMu.hot{color:var(--red)}.game #bhud .m{font-size:13px;font-weight:700}#bhud .bar{flex:1;height:9px}#eGa{background:#6aa83c}#bhud .bar.on i{background:#f0b429}
+:is(.catching,.prix) #pops{display:block;position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden}#pops b{position:absolute;transform:translate(-50%,-50%);color:#fff;font-size:20px;font-weight:800;text-shadow:0 0 3px #3a2418,0 2px 5px #3a2418cc;animation:pops .85s ease-out forwards}#pops .big{font-size:26px;color:#fff3b0}#pops .gold{font-size:32px;color:#ffe064}@keyframes pops{0%{transform:translate(-50%,-10%) scale(.6)}25%{transform:translate(-50%,-70%) scale(1.12)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,-190%)}}
+:is(.catching,.prix) #ban{display:block;position:absolute;z-index:2;left:50%;top:47%;opacity:0;pointer-events:none;text-align:center;white-space:nowrap;font-size:44px;line-height:1.15;font-weight:800;color:#fffaf0;text-shadow:0 0 4px #7a1526,0 3px 12px #3a2418}#ban small{display:block;font-size:18px;margin-top:4px}#ban.on{animation:ban 1.7s ease-out}@keyframes ban{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}14%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}22%,75%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-80%)}}
+.catching #bpad{display:block;position:absolute;max-width:none;margin:0;inset:calc(var(--st) + 52px) 0 0;z-index:2;touch-action:none}.catching.ask :is(#bpad,#ban){display:none}.rail{position:absolute;bottom:calc(var(--sb) + 8px);width:calc(50% - var(--sl) - 26px);max-width:360px;height:42px;border-radius:21px;background:#fff8ecb8;border:2px solid #fff8ec;pointer-events:none;color:#5a3d2a;font-weight:700;font-size:13px}.rail[data-b=papi]{left:calc(var(--sl) + 14px)}.rail[data-b=corgi]{right:calc(var(--sr) + 14px)}.rail span{position:absolute;top:50%;width:104px;box-sizing:border-box;height:34px;line-height:30px;margin:-17px 0 0 -52px;padding:0 6px;border-radius:17px;background:#e6d6c1;border:2px solid #fff;box-shadow:0 2px 6px #1a0e0855;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rail[data-b=corgi] span{background:#d9964f;color:#fff}.rail.on{background:#fff8ecee}
+.catching.ask #msg{bottom:auto;top:calc(var(--st) + 58px)}.catching.ask #choice{top:calc(var(--st) + 142px)}.catching:not(.ask) #msg{top:calc(var(--st) + 56px)}
+@media(prefers-reduced-motion:reduce){#pops b,#ban.on{animation-duration:1.2s}}
+.tricks{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}.tricks span{font-size:12.5px;background:#f3e6d2;border-radius:9px;padding:3px 9px}.tricks .ok{background:var(--red);color:#fff}
+#choice button small{display:block;font-size:11.5px;font-weight:500;color:var(--sub);letter-spacing:1px}#choice.many{grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr))}#choice.many button{min-height:54px}
+#acts{grid-template-columns:repeat(4,minmax(0,1fr))}#acts button{grid-column:auto}#acts .g{grid-column:span 2;min-height:50px;font-size:15px;background:#fff0dc}#acts .g svg{width:28px;height:24px}
+@media(max-height:560px) and (min-width:600px){#acts{grid-template-columns:repeat(6,minmax(0,1fr))}#acts .g{grid-column:auto}}
+@media(max-width:400px){#acts{gap:6px}#acts button{padding:6px 2px;font-size:15px}}
+.game #whud{width:560px;left:calc(50% - 280px)}
+#load{position:absolute;inset:0;z-index:5;display:grid;place-content:center;justify-items:center;gap:14px;background:#cfe6b8;font-weight:700;transition:opacity .5s}#load i{width:52px;height:46px;animation:lp .9s ease-in-out infinite alternate}@keyframes lp{to{transform:translateY(-12px) rotate(8deg)}}#load.off{opacity:0;pointer-events:none}
+</style>
+</head>
+<body>
+<main>
+<h1>わんわんの庭</h1>
+<header><button id="bSound"></button><button id="bView"></button><button id="bStatus">ようす</button><button id="bSet">設定</button></header>
+<canvas id="stage" role="img" aria-label="庭で過ごすパピヨンとコーギー"></canvas>
+<div id="bubble" hidden></div>
+<button id="dream" hidden>夢を見ています<small>のぞいてみる</small></button>
+<div id="whud"><div>体力 <b id="wHp"></b></div><div>骨 <b id="wSeed">0</b></div><div>メダル <b id="wFe"></b></div><button id="wQ">やめる</button><span class="bar"><i id="wBar"></i></span></div>
+<div id="bhud"><div>体力 <b id="eHp"></b></div><div><span id="eTl"></span> <b id="eT">0</b>秒</div><div><b id="ePt">0</b>点<b id="eMu">×1</b></div><div class="m"><span id="eGl">まつり</span><span class="bar"><i id="eGa"></i></span></div><button id="eQ">やめる</button></div>
+<div id="pops" aria-hidden="true"></div><div id="ban" aria-hidden="true"></div>
+<div id="pops" aria-hidden="true"></div><div id="ban" aria-hidden="true"></div>
+<div id="veil"></div>
+<button class="sr" data-touch="papi"></button><button class="sr" data-touch="corgi"></button>
+<p id="fail" hidden>この端末では立体の表示を始められませんでした。別のブラウザか、最新版のブラウザで開いてください。</p>
+<div id="load"><i><svg viewBox="0 0 30 26" fill="#c94a33"><ellipse cx="15" cy="18" rx="7" ry="5.6"/><ellipse cx="6" cy="11.5" rx="2.6" ry="3.5"/><ellipse cx="11.6" cy="6.5" rx="2.8" ry="3.8"/><ellipse cx="18.4" cy="6.5" rx="2.8" ry="3.8"/><ellipse cx="24" cy="11.5" rx="2.6" ry="3.5"/></svg></i>庭へ向かっています</div>
+</main>
+<footer>
+<p id="msg" aria-live="polite"></p>
+<div class="acts" id="acts">
+<button data-a="food"><svg viewBox="0 0 30 26" aria-hidden="true"><ellipse cx="15" cy="11" rx="10" ry="4.4" fill="#a86a34"/><path d="M3 11h24l-3 12H6z" fill="#c94a33"/><ellipse cx="15" cy="17.5" rx="3" ry="2.4" fill="#fff"/></svg>ごはん</button>
+<button data-a="groom"><svg viewBox="0 0 30 26" aria-hidden="true"><circle cx="10" cy="15" r="7" fill="#8fcbe0"/><circle cx="20" cy="17" r="6" fill="#b5dfee"/><circle cx="17" cy="7" r="4.6" fill="#8fcbe0"/><circle cx="8" cy="13" r="2" fill="#fff"/><circle cx="16" cy="6" r="1.3" fill="#fff"/></svg>きれい</button>
+<button data-a="play"><svg viewBox="0 0 30 26" aria-hidden="true"><circle cx="15" cy="13" r="10.5" fill="#c9dc36"/><path d="M6 7.6c5 3 5 8 0 10.8M24 7.6c-5 3-5 8 0 10.8" stroke="#fff" stroke-width="2.2" fill="none"/></svg>遊ぶ</button>
+<button data-a="trick"><svg viewBox="0 0 30 26" aria-hidden="true"><g fill="#c94a33"><ellipse cx="15" cy="18" rx="7" ry="5.6"/><ellipse cx="6" cy="11.5" rx="2.6" ry="3.5"/><ellipse cx="11.6" cy="6.5" rx="2.8" ry="3.8"/><ellipse cx="18.4" cy="6.5" rx="2.8" ry="3.8"/><ellipse cx="24" cy="11.5" rx="2.6" ry="3.5"/></g></svg>しつけ</button>
+<button class="g" data-g="walk"><svg viewBox="0 0 30 26" aria-hidden="true"><path d="M2 24v-7h9v7zM11 24V12h8v12zM19 24v-9h9v9z" fill="#5f9f38"/><path d="M4 11C7 2 12 2 14 8" stroke="#c94a33" stroke-width="2.4" fill="none" stroke-dasharray="3 2.6" stroke-linecap="round"/></svg>さんぽ道</button>
+<button class="g" data-g="treat"><svg viewBox="0 0 30 26" aria-hidden="true"><path d="M8 10h14a4 4 0 1 1 4 5 4 4 0 1 1-4 3H8a4 4 0 1 1-4-3 4 4 0 1 1 4-5z" fill="#d59a55"/></svg>おやつキャッチ</button>
+</div>
+<div class="acts" id="choice" hidden></div>
+<div id="wpad"><button data-w="l" aria-label="左へ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 4L7 12l9 8z" fill="currentColor"/></svg></button><button data-w="r" aria-label="右へ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4l9 8-9 8z" fill="currentColor"/></svg></button><button data-w="j">ジャンプ<small>空中でしっぽ回し</small></button></div>
+<div id="bpad"><div class="rail" data-b="papi"><span></span></div><div class="rail" data-b="corgi"><span></span></div></div>
+</footer>
+<section id="prep" hidden aria-labelledby="pT"><div><h2 id="pT"></h2><p id="pA"></p><p id="pH">スマートフォンを横に持って遊びます</p>
+<div class="seg" id="pB"><span>犬</span><div></div></div><div class="seg" id="pL"><span>ステージ</span><div></div></div>
+<p class="go2"><span id="pR"></span><button id="pX">庭にもどる</button><button id="pGo">はじめる</button></p></div></section>
+
+<dialog id="dStatus" aria-labelledby="t1"><h2 id="t1">2匹のようす</h2><div id="stat"></div><p class="note">おなか、毛なみ、きぶん、うんどうは昼の間だけ少しずつ減り、20より下がりません。絆と芸は減りません。絆が1日に増えるのは、それぞれ6までです。</p><div class="btns"><button class="go" data-close>とじる</button></div></dialog>
+<dialog id="dSet" aria-labelledby="t2"><h2 id="t2">設定</h2>
+<label>パピヨンの名前<input id="nPapi" maxlength="12" autocomplete="off"></label>
+<label>コーギーの名前<input id="nCorgi" maxlength="12" autocomplete="off"></label>
+<label>時間帯（試作用）<select id="mode"><option value="auto">時計に合わせる（20時から7時は夜）</option><option value="day">いつも昼</option><option value="night">いつも夜</option></select></label>
+<p class="note" id="where"></p>
+<h3>音</h3>
+<label class="chk"><input type="checkbox" id="sOn">音を出す</label>
+<label>鳴き声と効果音の大きさ<input type="range" id="sSe" min="0" max="100" step="5"></label>
+<label>音楽の大きさ<input type="range" id="sBgm" min="0" max="100" step="5"></label>
+<h3>セーブデータ</h3>
+<p class="note">ほかの場所で遊んだ続きから始めるには、元のゲームで「書き出す」を押し、その文字をここに貼り付けて「読み込む」を押します。今のデータは置き換わります。</p>
+<textarea id="data" rows="3" aria-label="セーブデータ" placeholder="ここに貼り付けて読み込み"></textarea>
+<p class="note" id="dataMsg" aria-live="polite"></p>
+<div class="btns"><button id="bPaste">貼り付け</button><button id="bOut">書き出す</button><button id="bIn">読み込む</button><button id="bReset">最初から</button><button class="go" data-close>とじる</button></div>
+<div id="update" hidden><p class="note">新しい版があります。セーブデータはそのまま残ります。</p><button id="bUpdate">更新する</button></div></dialog>
+
+<script src="js/three.min.js"></script>
+<script src="js/bird.js"></script>
+<script src="js/dog-mesh.js"></script>
+<script src="js/dog.js"></script>
+<script src="js/garden.js"></script>
+<script>window.addEventListener('error',()=>{if(!window.__ready)document.querySelector('#fail').hidden=false})</script>
+<script src="js/game.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/walk.js"></script>
+<script src="js/walk-view.js"></script>
+<script src="js/treat.js"></script>
+<script src="js/treat-view.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/app.js"></script>
+<script>window.__ready=typeof draw==='function'&&typeof viewName==='function';Promise.all(Object.values(DOGG).map(d=>d.ready)).finally(()=>setTimeout(()=>{const e=document.querySelector('#load');e.classList.add('off');setTimeout(()=>e.remove(),600)},150))</script>
+</body>
+</html>
