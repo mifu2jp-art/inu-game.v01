@@ -7,8 +7,6 @@ const pondS=(x,z)=>{const u=(x-POND.x)/POND.rx,v=(z-POND.z)/POND.rz;return Math.
 const rockF=(x,y,z)=>smin(smin(ell(x,y,z,[.02,-.21,0],[.43,.29,.3]),ell(x,y,z,[-.46,-.3,.04],[.42,.26,.25]),.2),ell(x,y,z,[.2,-.3,.16],[.36,.26,.27]),.1)+Math.sin(x*9+z*4+y*6)*Math.sin(z*11-x*3)*.016+Math.sin(x*21+z*5)*Math.sin(z*23+y*17)*.007+Math.sin(x*43+y*29)*Math.sin(z*47+y*31)*.003;
 const ROCKH=(()=>{const n=57,m=41,h=new Float32Array(n*m);for(let j=0;j<m;j++)for(let i=0;i<n;i++){let y=.3;for(let k=0;k<34&&y>-.6;k++){const d=rockF(-.95+i*.027,y,-.54+j*.027);if(d<.002)break;y-=d*.8}h[j*n+i]=y}
   return(x,z)=>{const u=(x-ROCK.x+.95)/.027,v=(z-ROCK.z+.54)/.027;if(u<0||v<0||u>=n-1||v>=m-1)return -.6;const i=u|0,j=v|0,a=u-i,b=v-j;return mixN(mixN(h[j*n+i],h[j*n+i+1],a),mixN(h[j*n+n+i],h[j*n+n+i+1],a),b)}})();
-const RIPPLE=Array.from({length:6},()=>new THREE.Vector4(0,0,-99,0));let rippleN=0;
-const ripple=(x,z,a)=>RIPPLE[rippleN++%6].set(x,z,WIND.value,a);
 
 function buildPond(out,add,many){
   const pg=out.pond=new THREE.Group();out.g.add(pg);
@@ -16,26 +14,32 @@ function buildPond(out,add,many){
   const disc=(R,S,k,f,col)=>{const P=[],K=[],I=[],c=new THREE.Color();for(let i=0;i<=R;i++)for(let j=0;j<S;j++){const s=i/R*k,a=j/S*6.2832,e=pondEdge(a)*s,x=POND.x+Math.cos(a)*e*POND.rx,z=POND.z+Math.sin(a)*e*POND.rz;P.push(x,f(s,x,z),z);if(col){col(c,s,x,z);K.push(c.r,c.g,c.b)}}
     for(let i=0;i<R;i++)for(let j=0;j<S;j++){const a=i*S+j,b=i*S+(j+1)%S;I.push(a,b,a+S,b,b+S,a+S)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));if(col)g.setAttribute('color',new THREE.Float32BufferAttribute(K,3));g.setIndex(I);g.computeVertexNormals();return g};
   // ---- 底。砂と小石、水面のゆらぎが映る光 ----
-  const sand=lin('#9c9468'),mud=lin('#1f4f4c');
+  const sand=lin('#4fbdf0'),mud=lin('#1767c4');
   const bedM=new THREE.MeshStandardMaterial({vertexColors:true,roughness:1});bedM.onBeforeCompile=s=>{s.uniforms.uT=WIND;s.vertexShader='varying vec3 vW;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvW=position;');
     s.fragmentShader='uniform float uT;varying vec3 vW;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
       vec2 cp=vW.xz*5.;float ca=0.;for(int i=0;i<3;i++){float t=uT*.5+float(i)*2.1;cp+=vec2(sin(cp.y*1.1+t),cos(cp.x*1.2-t))*.55;ca+=abs(sin(cp.x+t)*cos(cp.y-t*.7));}
       diffuseColor.rgb*=1.+.75*pow(1.-ca/3.,3.)*smoothstep(-.03,-.12,vW.y);`)};bedM.customProgramCacheKey=()=>'pondbed';
   add(disc(20,72,1.05,s=>.012-POND.deep*Math.pow(Math.max(0,1-Math.pow(s/1.05,2.6)),.8),(c,s,x,z)=>c.copy(mud).lerp(sand,sstep(.35,1,s)).multiplyScalar(.85+.3*Math.abs(Math.sin(x*37+z*11)*Math.sin(z*43-x*7)))),bedM,0,0,0,pg,false);
   const peb=sculpt((x,y,z)=>ell(x,y,z,[0,0,0],[.5,.3,.4])+Math.sin(x*9+1)*Math.sin(z*8+y*6)*.03,[-.6,-.42,-.55],[.6,.42,.55],.09),PC=['#a9a294','#8f8a80','#c4b9a2','#7d7a74','#b5aa92'].map(lin),pc=()=>new THREE.Color().copy(PC[(rand()*5)|0]).multiplyScalar(rr(.8,1.12)),stoneM=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.9});
-  many(peb,stoneM,Array.from({length:90},()=>{const a=rr(0,6.28),s=Math.sqrt(rand())*.9,e=pondEdge(a)*s;return q=>{q.position.set(POND.x+Math.cos(a)*e*POND.rx,.015-POND.deep*Math.pow(1-Math.pow(s/1.05,2.6),.8),POND.z+Math.sin(a)*e*POND.rz);q.rotation.set(0,rr(0,6),0);q.scale.setScalar(rr(.04,.1));return pc().multiplyScalar(.8)}}),false,pg);
+  many(peb,stoneM,Array.from({length:90},()=>{const a=rr(0,6.28),s=Math.sqrt(rand())*.9,e=pondEdge(a)*s;return q=>{q.position.set(POND.x+Math.cos(a)*e*POND.rx,.015-POND.deep*Math.pow(1-Math.pow(s/1.05,2.6),.8),POND.z+Math.sin(a)*e*POND.rz);q.rotation.set(0,rr(0,6),0);q.scale.setScalar(rr(.04,.1));return pc().lerp(lin('#3f9fe0'),.55)}}),false,pg);
   // ---- 岸の石。手前は低くして、水の中が見えるようにする ----
   const rim=[];for(let i=0;i<46;i++){const a=i/46*6.2832+rr(-.03,.03),f=Math.sin(a)>.35?.72:1,k=rr(.2,.33)*f;rim.push([a,1.04+rr(-.015,.02),k,f])}for(let i=0;i<22;i++)rim.push([rr(0,6.28),1.14+rr(-.02,.05),rr(.07,.14),.8]);
   many(peb,stoneM,rim.map(([a,s,k,f])=>q=>{const e=pondEdge(a)*s;q.position.set(POND.x+Math.cos(a)*e*POND.rx,.005,POND.z+Math.sin(a)*e*POND.rz);q.rotation.set(rr(-.12,.12),rr(0,6),rr(-.12,.12));q.scale.set(k,k*.75*f,k);return pc()}),true,pg);
   // ---- カメが登る岩。水ぎわは濡れて暗く、低い所にこけ ----
-  const rk=sculpt(rockF,[-1,-.62,-.5],[.7,.2,.6],.022);{const p=rk.attributes.position,n=rk.attributes.normal,K=[],A=lin('#a2927a'),W=lin('#4a4538'),G=lin('#5a7a34'),D=lin('#1d4a48'),B=lin('#6f675a'),c=new THREE.Color();for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),q=Math.sin(x*23+z*9)*Math.sin(z*27-x*5+y*20);const v=Math.sin(x*61+y*40)*Math.sin(z*57-y*33);c.copy(A).lerp(B,clamp(.35+.35*q+.3*v+.35*(1-n.getY(i)))).multiplyScalar(1+.1*v);c.lerp(G,.6*sstep(.04,-.03,y+q*.015)*sstep(.1,.7,n.getY(i)));c.lerp(W,.75*sstep(.0,-.045,y+q*.006));c.lerp(D,.85*sstep(-.05,-.3,y));K.push(c.r,c.g,c.b)}rk.setAttribute('color',new THREE.Float32BufferAttribute(K,3))}
+  const rk=sculpt(rockF,[-1,-.62,-.5],[.7,.2,.6],.022);{const p=rk.attributes.position,n=rk.attributes.normal,K=[],A=lin('#a2927a'),W=lin('#6b7480'),G=lin('#5a7a34'),D=lin('#1c62b4'),B=lin('#6f675a'),c=new THREE.Color();for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),q=Math.sin(x*23+z*9)*Math.sin(z*27-x*5+y*20);const v=Math.sin(x*61+y*40)*Math.sin(z*57-y*33);c.copy(A).lerp(B,clamp(.35+.35*q+.3*v+.35*(1-n.getY(i)))).multiplyScalar(1+.1*v);c.lerp(G,.6*sstep(.04,-.03,y+q*.015)*sstep(.1,.7,n.getY(i)));c.lerp(W,.75*sstep(.0,-.045,y+q*.006));c.lerp(D,.85*sstep(-.05,-.3,y));K.push(c.r,c.g,c.b)}rk.setAttribute('color',new THREE.Float32BufferAttribute(K,3))}
   add(rk,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.88}),ROCK.x,0,ROCK.z,pg);
-  // ---- 水面。さざ波と、カメが立てる輪 ----
-  const wm=new THREE.MeshStandardMaterial({color:lin('#1f7f8a'),roughness:.12,metalness:0,transparent:true,depthWrite:false,envMapIntensity:.38});wm.onBeforeCompile=s=>{Object.assign(s.uniforms,{uT:WIND,uR:{value:RIPPLE}});s.vertexShader='varying vec3 vW;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvW=position;');
-    s.fragmentShader='uniform float uT;uniform vec4 uR[6];varying vec3 vW;\n'+s.fragmentShader.replace('#include <normal_fragment_maps>',`
-      vec2 q=vW.xz,g=vec2(0.);for(int i=0;i<4;i++){float a=float(i)*1.9+.4,f=7.+float(i)*4.3;vec2 d=vec2(cos(a),sin(a));g+=d*cos(dot(q,d)*f+uT*(1.1+float(i)*.35)+sin(q.x*3.+q.y*2.4))*.032;}
-      for(int i=0;i<6;i++){vec2 d=q-uR[i].xy;float r=length(d)+.001,t=uT-uR[i].z;if(t<2.6)g+=d/r*sin((r-t*.42)*46.)*exp(-pow((r-t*.42)*8.,2.))*uR[i].w*(1.-t/2.6);}
-      normal=normalize((viewMatrix*vec4(-g.x,1.,-g.y,0.)).xyz);float fr=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.);diffuseColor.a=mix(.26,.5,fr);`)};wm.customProgramCacheKey=()=>'pondwater';
+  // ---- 水面。アニメ風に、岸は明るい水色、中央は濃い青。淡い水色の網目の光がゆれる ----
+  const wm=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.3,metalness:0,transparent:true,depthWrite:false,envMapIntensity:.3});wm.onBeforeCompile=s=>{s.uniforms.uT=WIND;s.vertexShader='varying vec3 vW;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvW=position;');
+    s.fragmentShader=`uniform float uT;varying vec3 vW;
+      vec2 hh(vec2 p){return fract(sin(vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3))))*43758.5);}
+      float cell(vec2 p){vec2 n=floor(p),f=fract(p);float a=8.,b=8.;for(int j=-1;j<=1;j++)for(int i=-1;i<=1;i++){vec2 g=vec2(float(i),float(j)),o=.5+.42*sin(uT*.7+6.283*hh(n+g));float d=length(g+o-f);if(d<a){b=a;a=d;}else if(d<b)b=d;}return b-a;}
+      `+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+      vec2 q=vW.xz,e=(q-vec2(${POND.x},${POND.z}))/vec2(${POND.rx},${POND.rz});float an=atan(e.y,e.x),sd=length(e)/(1.+.055*sin(2.*an+.5)+.04*sin(3.*an+2.))+.016*sin(an*13.+uT*1.3)+.012*sin(an*23.-uT*1.7);
+      vec3 wc=mix(vec3(.012,.17,.68),vec3(.03,.42,.88),smoothstep(.25,.62,sd));wc=mix(wc,vec3(.05,.5,.93),smoothstep(.72,.8,sd));
+      float net=1.-smoothstep(.035,.08,cell(q*3.1+.12*vec2(sin(q.y*7.+uT),cos(q.x*7.-uT*.8))));
+      diffuseColor=vec4(mix(wc,vec3(.08,.56,.97),net*.42),.62);`).replace('#include <normal_fragment_maps>',`
+      vec2 g=vec2(0.);for(int i=0;i<3;i++){float a=float(i)*1.9+.4,f=5.+float(i)*3.3;vec2 d=vec2(cos(a),sin(a));g+=d*cos(dot(vW.xz,d)*f+uT*(1.1+float(i)*.35))*.025;}
+      normal=normalize((viewMatrix*vec4(-g.x,1.,-g.y,0.)).xyz);`)};wm.customProgramCacheKey=()=>'pondwater4';
   const wt=add(disc(10,72,1.03,()=>POND.water),wm,0,0,0,pg,false);wt.renderOrder=3;
   // ---- すいれんの葉と花、岸の草とがま ----
   const pad=(()=>{const s=new THREE.Shape();s.moveTo(0,0);s.absarc(0,0,1,.22,6.06,false);s.lineTo(0,0);const g=new THREE.ShapeGeometry(s,22);g.rotateX(-Math.PI/2);return g})(),padT=canvasTex(128,128,(c,w)=>{c.fillStyle='#5f9a45';c.fillRect(0,0,w,w);c.strokeStyle='#9cc873';c.lineWidth=1.6;for(let i=0;i<16;i++){const a=i/16*6.283;c.beginPath();c.moveTo(64,64);c.lineTo(64+Math.cos(a)*64,64+Math.sin(a)*64);c.stroke()}});{const p=pad.attributes.position,u=pad.attributes.uv;for(let i=0;i<p.count;i++)u.setXY(i,p.getX(i)*.5+.5,p.getZ(i)*.5+.5)}
@@ -101,7 +105,7 @@ class Turtle{
     else if(this.st==='climb'){land=true;want=this.path[0];v=.115*(.35+.65*Math.abs(Math.sin(this.t*2.1)));if(Math.hypot(want[0]-this.x,want[1]-this.z)<.05){this.path.shift();if(!this.path.length){this.go('bask',rnd(16,30));this.face=pick([.5,-.5,.9]);if(!night&&!gameOn)murmur(pick(['カメが岩に登って、甲羅干しを始めました','カメが岩の上で日なたぼっこをしています']))}}}
     else if(this.st==='bask'){land=true;let d=(this.face-this.yaw)%6.283;if(d>3.1416)d-=6.283;if(d<-3.1416)d+=6.283;if(Math.abs(d)>.04){this.yaw+=Math.sign(d)*Math.min(Math.abs(d),dt*.4);this.sp=.05}
       if(this.t>this.left&&!night){this.go('off');this.path=[[ROCK.x+.1,ROCK.z+.75]]}}
-    else if(this.st==='off'){land=true;want=this.path[0];v=.16+.25*sstep(.12,.3,this.z-ROCK.z);if(this.z>ROCK.z+.44||this.t>9){this.go('swim',rnd(20,38));this.dive=.12;ripple(this.x,this.z,.5);ripple(this.x+.05,this.z+.1,.35);if(!gameOn){sfx('plop');murmur('カメが、ぽちゃんと池に戻りました')}this.to=[POND.x-.1,POND.z+.62]}}
+    else if(this.st==='off'){land=true;want=this.path[0];v=.16+.25*sstep(.12,.3,this.z-ROCK.z);if(this.z>ROCK.z+.44||this.t>9){this.go('swim',rnd(20,38));this.dive=.12;if(!gameOn){sfx('plop');murmur('カメが、ぽちゃんと池に戻りました')}this.to=[POND.x-.1,POND.z+.62]}}
     if(want){let dx=want[0]-this.x,dz=want[1]-this.z;const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l;
       if(!land){const e=this.off(this.x,this.z);if(e<1.34&&this.st!=='come'||e<1.1){const ox=(this.x-ROCK.x+.2)/.55,oz=(this.z-ROCK.z)/.18,m=Math.hypot(ox,oz)||1,k=(1.4-e)*3.2;dx+=ox/m*k;dz+=oz/m*k}const s=pondS(this.x,this.z);if(s>.72){const k=(s-.72)*9;dx-=(this.x-POND.x)/POND.rx*k;dz-=(this.z-POND.z)/POND.rz*k}}
       let d=(Math.atan2(dx,dz)-this.yaw)%6.283;if(d>3.1416)d-=6.283;if(d<-3.1416)d+=6.283;this.yaw+=clamp(d,-1,1)*dt*(land?1.3:1.7);v*=clamp(1.15-Math.abs(d)*.6,.25,1);this.turn=mixN(this.turn||0,clamp(d,-.6,.6),1-Math.exp(-4*dt));
@@ -121,7 +125,5 @@ class Turtle{
     if(this.t>=this.wake||this.wake-this.t>6){this.wake=this.t+rnd(1.6,4.2);this.lookTo=rnd(-.75,.75);this.upTo=rnd(-.28,.1)}
     const k=1-Math.exp(-2.4*dt),quiet=1-this.hide;this.look=mixN(this.look,(bask?this.lookTo:(this.turn||0)*.8)*quiet,k);this.up=mixN(this.up,bask?this.upTo-.12:land?-.12:this.dive?-.05:-.34,k);
     this.head.position.z=.4-this.hide*.2+(bask?.04:0);this.head.rotation.set(this.up*quiet-this.px*.45,this.look,0);
-    this.blink-=dt;if(this.blink<-.16)this.blink=rnd(2,5);const sh=sleep?1:bask&&this.t>7&&Math.sin(this.t*.5)>.55?.62:this.blink<0?1:0;this.shut=mixN(this.shut,sh,1-Math.exp(-22*dt));for(const l of this.lids)l.rotation.x=mixN(-1.25,.72,this.shut);
-    // 水面の輪
-    if(!land&&this.dive<.03||this.st==='climb'&&this.y<this.wet+.03){this.rp=(this.rp||0)-dt;if(this.rp<0&&this.sp>.05){this.rp=.62;ripple(this.x+Math.sin(this.yaw)*.12,this.z+Math.cos(this.yaw)*.12,.17)}}}}
+    this.blink-=dt;if(this.blink<-.16)this.blink=rnd(2,5);const sh=sleep?1:bask&&this.t>7&&Math.sin(this.t*.5)>.55?.62:this.blink<0?1:0;this.shut=mixN(this.shut,sh,1-Math.exp(-22*dt));for(const l of this.lids)l.rotation.x=mixN(-1.25,.72,this.shut);}}
 function pondTick(dt){if(calm.matches)dt*=.6;C.kame.tick(dt);C.pads.forEach((p,i)=>{p.position.y=POND.water+.009+Math.sin(clock*1.3+i*1.7)*.004;p.rotation.z=Math.sin(clock*.9+i)*.02});C.lotus.position.y=C.pads[1].position.y+.008}
