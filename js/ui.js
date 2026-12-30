@@ -103,7 +103,7 @@ function hit(e){if(gameOn)return;const r=$('#stage').getBoundingClientRect();let
   c.onpointerup=()=>{if(!d)return;clearTimeout(d.t);const {m,k}=d;d=null;if(m<=12)touch(k)};
   c.onpointercancel=()=>{if(d)clearTimeout(d.t);d=null};c.oncontextmenu=e=>e.preventDefault()}
 for(const b of document.querySelectorAll('[data-touch]'))b.onclick=()=>touch(b.dataset.touch);
-const viewName=()=>{const n=view.mode==='all'?'庭':view.mode==='papi'?'パピヨン':'コーギー',i=document.createElement('i');i.textContent='視点: ';$('#bView').replaceChildren(i,n);$('#bView').setAttribute('aria-label','視点: '+n)};
+const viewName=()=>{const n=view.mode==='all'?'庭':view.mode==='kame'?'カメ':nm(view.mode),i=document.createElement('i');i.textContent='視点: ';$('#bView').replaceChildren(i,n);$('#bView').setAttribute('aria-label','視点: '+n)};
 // --- 音 ---
 function soundUI(){$('#bSound').textContent=!snd.on?'音 オフ':awake()?'音 オン':'音を出す';$('#bSound').setAttribute('aria-pressed',snd.on);$('#sOn').checked=snd.on;$('#sSe').value=snd.se;$('#sBgm').value=snd.bgm}
 function soundSet(on){snd.on=on;soundWake();soundSave();soundUI();if(on)setTimeout(()=>sfx('wan','papi'),120)}
@@ -112,7 +112,7 @@ let woke=false;$('#bSound').addEventListener('pointerdown',()=>{woke=snd.on&&!aw
 $('#bSound').onclick=()=>{if(woke){woke=false;soundWake();soundUI();setTimeout(()=>sfx('wan','papi'),150);return}soundSet(!snd.on)};$('#sOn').onchange=e=>soundSet(e.target.checked);
 for(const [id,k] of [['#sSe','se'],['#sBgm','bgm']]){$(id).oninput=e=>{snd[k]=+e.target.value;soundSave()};if(k==='se')$(id).onchange=()=>sfx('wan','papi')}
 addEventListener('click',e=>{const b=e.target.closest?.('button');if(b&&!b.closest('#wpad')&&!b.closest('#bpad')&&b.id!=='bSound'&&!b.dataset.touch)sfx('tap')});soundUI();
-$('#bView').onclick=()=>{view.mode={all:'papi',papi:'corgi',corgi:'all'}[view.mode];viewName()};
+$('#bView').onclick=()=>{view.mode={all:'papi',papi:'corgi',corgi:'kame',kame:'all'}[view.mode];viewName()};
 function status(){
   catchUp();const box=$('#stat');box.replaceChildren();const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;box.append(e);return e};
   for(const b of Object.values(S.dogs)){el('h3','',b.name);for(const s in LABEL)el('div','row').innerHTML=`<span>${LABEL[s]}</span><div class="bar"><i style="width:${Math.round(b[s])}%"></i></div><span>${Math.round(b[s])}</span>`;const p=el('div','tricks');for(const t in TRICK){const q=document.createElement('span'),v=b.trick[t];q.textContent=`${TRICK[t]} ${stars(v)}`;if(v>=100)q.className='ok';p.append(q)}}

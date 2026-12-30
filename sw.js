@@ -1,7 +1,7 @@
 /* オフラインで遊ぶための仕組み。最初に開いたとき、下のファイルをすべて端末に保存する。
    VERSION が変わると新しい版として扱われる。値は tools/version.py がファイルの中身から決める。 */
-const VERSION='f4631c680d',NAME='wanwan-'+VERSION,FONT='wanwan-font';
-const FILES=['./','manifest.webmanifest','icons/icon-180.png','icons/icon-192.png','js/three.min.js','js/bird.js','js/dog-mesh.js','js/dog.js','js/garden.js','js/game.js','js/sound.js','js/walk.js','js/walk-view.js','js/treat.js','js/treat-view.js','js/ui.js','js/app.js'];
+const VERSION='a4f6c3d367',NAME='wanwan-'+VERSION,FONT='wanwan-font';
+const FILES=['./','manifest.webmanifest','icons/icon-180.png','icons/icon-192.png','js/three.min.js','js/bird.js','js/dog-mesh.js','js/dog.js','js/pond.js','js/garden.js','js/game.js','js/sound.js','js/walk.js','js/walk-view.js','js/treat.js','js/treat-view.js','js/ui.js','js/app.js'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(NAME).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'}))))));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('wanwan-')&&k!==NAME&&k!==FONT)await caches.delete(k);await clients.claim()})()));
 self.addEventListener('message',e=>{if(e.data==='swap')self.skipWaiting()});

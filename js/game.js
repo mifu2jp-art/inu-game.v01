@@ -26,12 +26,13 @@ const $=s=>document.querySelector(s), rnd=(a,b)=>a+Math.random()*(b-a), pick=a=>
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
 /* ===== 2. 状態と保存 ===== */
 const newDog=(name,o)=>({name,...o,bond:0,trick:{sit:0,paw:0,down:0,spin:0,roll:0}});
+const OLDNAME={papi:'パピヨン',corgi:'コーギー'};                              // 前の版の初期の名前。変えていなければ、今の初期の名前になる
 const fresh=()=>({version:1,savedAt:0,lastSeen:Date.now(),mode:'auto',pair:0,best:{walk:0,treat:0},road:{clear:0,got:[0,0,0]},treat:{clear:0,star:[0,0,0],best:[0,0,0,0]},today:{date:'',gain:{},stroke:{}},
-  dogs:{papi:newDog('パピヨン',{food:45,clean:55,mood:55,run:50}),corgi:newDog('コーギー',{food:38,clean:50,mood:60,run:45})}});
+  dogs:{papi:newDog('チャッピー',{food:45,clean:55,mood:55,run:50}),corgi:newDog('シェリー',{food:38,clean:50,mood:60,run:45})}});
 // 外から来たデータは必ずここを通し、型と範囲を確かめる
 function clean(d){
   if(!d||d.version!==1||!d.dogs)return null;const o=fresh(),num=(v,m)=>Number.isFinite(v)?Math.max(0,Math.min(m,v)):0,int=(v,m)=>Math.floor(num(v,m));
-  for(const k of KS){const b=d.dogs[k],q=o.dogs[k];if(!b)return null;if(typeof b.name==='string'&&b.name.trim())q.name=b.name.trim().slice(0,12);
+  for(const k of KS){const b=d.dogs[k],q=o.dogs[k];if(!b)return null;if(typeof b.name==='string'&&b.name.trim()&&b.name!==OLDNAME[k])q.name=b.name.trim().slice(0,12);
     for(const s in LABEL){if(!Number.isFinite(b[s]))return null;q[s]=num(b[s],100)}q.bond=num(b.bond,100);for(const t in TRICK)q.trick[t]=num(b.trick?.[t],100)}
   o.pair=num(d.pair,100);for(const k in o.best)o.best[k]=int(d.best?.[k],999999);
   o.road.clear=int(d.road?.clear,3);o.road.got=o.road.got.map((_,i)=>int(d.road?.got?.[i],7));   // 進んだステージと、見つけたメダル（ステージごとに3枚を2進数で）
@@ -79,8 +80,9 @@ const view={mode:'all',care:null,c:V(0,1,0),d:12,up:.16};
 function camera(dt){
   const a=cam.aspect,t=Math.tan(cam.fov*Math.PI/360),fit=(w,h)=>Math.max(w/2/(t*a),h/2/t);
   if(view.fixed){const f=view.fixed,d=fit(f.w,f.h)+.6;cam.position.set(f.c.x,f.c.y+(f.up||0)*d,d);cam.lookAt(f.c);return}
-  const wide=a>1.1;let c=V(wide?.3:0,wide?1.15:1.75,-1.3),d=fit(6.5,wide?5.2:7.6)+1,up=wide?.2:.27;const near=view.care||(view.mode!=='all'?{b:[view.mode]}:null);
+  const wide=a>1.1;let c=V(wide?.3:0,wide?.75:1.6,wide?-.4:-1.1),d=fit(6.5,wide?7:7.6)+1,up=wide?.33:.29;const kame=!view.care&&view.mode==='kame',near=view.care||(view.mode!=='all'&&!kame?{b:[view.mode]}:null);
   if(near){c=V(0,0,0);for(const k of near.b)c.add(B[k].pos);c.divideScalar(near.b.length);c.y+=(near.y??.5)+(a<1?.32:.05);const sx=near.b.length>1?Math.abs(B.papi.pos.x-B.corgi.pos.x)+2.05:0;d=fit(Math.max(near.w||2.1,sx),near.h||1.9)+Math.max(.4,c.z);c.x=clamp(c.x,-3,3);up=near.up??.15}
+  if(kame){c=V(mixN(POND.x+.1,C.kame.x,.75),.12,mixN(POND.z,C.kame.z,.6));d=fit(1.75,1.35)+c.z*.6;up=.24}
   const k=dt<0||calm.matches?1:1-Math.exp(-2.6*dt);view.c.lerp(c,k);view.d=mixN(view.d,d,k);view.up=mixN(view.up,up,k);
   cam.position.set(view.c.x*.86,view.c.y+view.d*view.up,view.d+view.c.z*.4);cam.lookAt(view.c.x,view.c.y,view.c.z)}
 let ratio=Math.min(devicePixelRatio||1,2.5);
@@ -149,7 +151,7 @@ async function duo(a,w,fn){const o=a.o,wo=o.tools(),to=o.turn,ta=a.turn;o.calm()
 const ready=a=>a.o.free&&!a.o.inHut;
 // --- パピヨンの性格：好奇心旺盛で、落ち着きがない ---
 // 気になる物 [名前, x, z, 向き]。近くまで走って行って、ちょっと調べて、すぐ次へ移る
-const CURIO=[['ランタン',-.75,-2.25,3.1],['水入れ',.35,-2.2,-1.75],['ハードル',1.55,-.75,2.9],['ハードル',-1.9,.95,-2.8],['犬小屋',HUT.x+.75,HUT.z+1.45,-2.7],['植え込み',1.1,-2.6,3.1],['木の根もと',2.95,-2.6,2.95],['飛び石',.45,.05,2.6],['たんぽぽ',-2.6,1.7,-.7],['たんぽぽ',2.5,1.5,.8],['虫',-.6,1.7,.2],['虫',1.9,.4,1.4],['落ち葉',2.9,-1.7,1.7]];
+const CURIO=[['ランタン',-.75,-2.25,3.1],['水入れ',.35,-2.2,-1.75],['ハードル',1.55,-.75,2.9],['ハードル',-1.9,.95,-2.8],['犬小屋',HUT.x+.75,HUT.z+1.45,-2.7],['植え込み',1.1,-2.6,3.1],['木の根もと',2.95,-2.6,2.95],['飛び石',.45,.05,2.6],['たんぽぽ',-2.6,1.7,-.7],['たんぽぽ',2.5,1.5,.8],['虫',-.6,1.7,.2],['虫',1.9,.4,1.4],['落ち葉',2.9,-1.7,1.7],['池のカメ',-.7,2.3,.05],['池のカメ',.25,2.3,-.15],['池',-1.5,2.35,.45]];
 const freeAt=(a,x,z)=>{const q=a.o.move?a.o.move.p1:a.o.b.pos;return Math.hypot(x-q.x,z-q.z)>.8};
 Object.assign(LIFE,{
   async explore(a,w){const n=3+(Math.random()*3|0),seen=new Set();for(let i=0;i<n;i++){const c=CURIO.filter(c=>!seen.has(c)&&freeAt(a,c[1],c[2])&&Math.hypot(c[1]-a.b.pos.x,c[2]-a.b.pos.z)>.8);if(!c.length)break;const s=pick(c);seen.add(s);
